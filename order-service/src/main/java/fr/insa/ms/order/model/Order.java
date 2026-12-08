@@ -18,9 +18,9 @@ public class Order {
     @GeneratedValue(strategy = GenerationType.IDENTITY)   // MySQL choisit le numéro (1, 2, 3...)
 
    
-    private long id;
-    private long customerId;
-    private long articleId;
+    private Long id;
+    private Long customerId;
+    private Long articleId;
     private int quantity;
 
     @Enumerated(EnumType.STRING)
@@ -29,7 +29,7 @@ public class Order {
     public Order() {
     }
 
-    public Order(long id, long customerId, long articleId, int quantity, OrderStatus status) {
+    public Order(Long id, Long customerId, Long articleId, int quantity, OrderStatus status) {
         this.id = id;
         this.customerId = customerId;
         this.articleId = articleId;
@@ -37,27 +37,27 @@ public class Order {
         this.status = status;
     }
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
-    public long getCustomerId() {
+    public Long getCustomerId() {
         return customerId;
     }
 
-    public void setCustomerId(long customerId) {
+    public void setCustomerId(Long customerId) {
         this.customerId = customerId;
     }
 
-    public long getArticleId() {
+    public Long getArticleId() {
         return articleId;
     }
 
-    public void setArticleId(long articleId) {
+    public void setArticleId(Long articleId) {
         this.articleId = articleId;
     }
 
