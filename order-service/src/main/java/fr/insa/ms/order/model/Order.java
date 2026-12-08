@@ -1,16 +1,35 @@
 package fr.insa.ms.order.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity                        // cette classe correspond à une table
+@Table(name = "orders")  
+
+
 public class Order {
-    private int id;
-    private int customerId;
-    private int articleId;
+
+    @Id                                                   // c'est la clé primaire
+    @GeneratedValue(strategy = GenerationType.IDENTITY)   // MySQL choisit le numéro (1, 2, 3...)
+
+   
+    private long id;
+    private long customerId;
+    private long articleId;
     private int quantity;
+
+    @Enumerated(EnumType.STRING)
     private OrderStatus status;
     
     public Order() {
     }
 
-    public Order(int id, int customerId, int articleId, int quantity, OrderStatus status) {
+    public Order(long id, long customerId, long articleId, int quantity, OrderStatus status) {
         this.id = id;
         this.customerId = customerId;
         this.articleId = articleId;
@@ -18,27 +37,27 @@ public class Order {
         this.status = status;
     }
 
-    public int getId() {
+    public long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(long id) {
         this.id = id;
     }
 
-    public int getCustomerId() {
+    public long getCustomerId() {
         return customerId;
     }
 
-    public void setCustumerId(int customerId) {
+    public void setCustomerId(long customerId) {
         this.customerId = customerId;
     }
 
-    public int getArticleId() {
+    public long getArticleId() {
         return articleId;
     }
 
-    public void setArticleId(int articleId) {
+    public void setArticleId(long articleId) {
         this.articleId = articleId;
     }
 
