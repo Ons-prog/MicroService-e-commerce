@@ -48,6 +48,13 @@ public class OrderResource {
         return orderDao.findByStatus(status);
     }
 
+    // Vérification du stock : on pose la question à inventory-service
+    @GetMapping("/check-stock/{articleId}/{qty}")
+    public Boolean checkStock(@PathVariable("articleId") Long articleId, @PathVariable("qty") int qty) {
+        String url = "http://inventory-service/inventory/articles/" + articleId + "/check/" + qty;
+        return restTemplate.getForObject(url, Boolean.class);
+    }
+
 
     // Création d'une commande : on demande à inventory-service de réserver le stock
     @PostMapping
