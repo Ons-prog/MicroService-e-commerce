@@ -109,21 +109,28 @@ public class OrderResource {
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);   // 201
     }
 
-    // Modification d'une commande
+
+    // Modification d'une commande (seulement si elle est encore en attente)
     @PutMapping("/{id}")
     public ResponseEntity<Order> updateOrder(@PathVariable("id") Long id, @RequestBody Order newOrder) {
         Order order = orderDao.findById(id).orElse(null);
         if (order == null) {
-            return ResponseEntity.notFound().build();      // 404
+            return ResponseEntity.notFound().build();                   // 404
+        }
+        if (order.getStatus() == OrderStatus.VALIDEE) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();  // 409 : stock déjà réservé
+        }
+        if (newOrder.getQuantity() <= 0) {
+            return ResponseEntity.badRequest().build();                 // 400
         }
         // on garde le statut actuel, on change seulement ces champs
         order.setCustomerId(newOrder.getCustomerId());
         order.setArticleId(newOrder.getArticleId());
         order.setQuantity(newOrder.getQuantity());
         Order saved = orderDao.save(order);
-        return ResponseEntity.ok(saved);                   // 200
+        return ResponseEntity.ok(saved);                                // 200
     }
-
+    
     // Suppression d'une commande
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteOrder(@PathVariable("id") Long id) {
