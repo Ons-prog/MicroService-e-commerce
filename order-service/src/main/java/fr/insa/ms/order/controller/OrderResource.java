@@ -56,17 +56,17 @@ public class OrderResource {
             return ResponseEntity.badRequest().build();    // 400
         }
 
-        // appel à inventory-service (par son nom Eureka)
-        String url = "http://inventory-service/inventory/articles/"
-                + order.getArticleId() + "/reserve/" + order.getQuantity();
-        Boolean reserved = restTemplate.exchange(url, HttpMethod.PUT, null, Boolean.class).getBody();
-
         // le client existe-t-il ? (appel à customer-service)
         try {
             restTemplate.getForObject("http://customer-service/customers/" + order.getCustomerId(), String.class);
         } catch (HttpClientErrorException.NotFound e) {
             return ResponseEntity.badRequest().build();    // 400 : client inconnu
         }
+
+        // appel à inventory-service (par son nom Eureka)
+        String url = "http://inventory-service/inventory/articles/"
+                + order.getArticleId() + "/reserve/" + order.getQuantity();
+        Boolean reserved = restTemplate.exchange(url, HttpMethod.PUT, null, Boolean.class).getBody();
 
         // stock réservé -> VALIDEE, sinon -> EN_ATTENTE_APPRO
         if (reserved != null && reserved) {
