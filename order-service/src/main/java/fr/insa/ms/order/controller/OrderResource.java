@@ -11,12 +11,19 @@ import fr.insa.ms.order.dao.OrderDao;
 import fr.insa.ms.order.model.Order;
 import fr.insa.ms.order.model.OrderStatus;
 
+import org.springframework.http.HttpMethod;
+import org.springframework.web.client.RestTemplate;
+
 @RestController
 @RequestMapping("/orders")
 public class OrderResource {
 
     @Autowired
     private OrderDao orderDao;
+
+    @Autowired
+    @SuppressWarnings("removal")
+    private RestTemplate restTemplate;  
 
     // Liste de toutes les commandes
     @GetMapping
@@ -40,14 +47,27 @@ public class OrderResource {
         return orderDao.findByStatus(status);
     }
 
-    // Création d'une commande
+
+    // Création d'une commande : on demande à inventory-service de réserver le stock
     @PostMapping
     public ResponseEntity<Order> addOrder(@RequestBody Order order) {
         if (order.getQuantity() <= 0) {
             return ResponseEntity.badRequest().build();    // 400
         }
-        order.setId(null);                                  
-        order.setStatus(OrderStatus.VALIDEE);              
+
+        // appel à inventory-service (par son nom Eureka)
+        String url = "http://inventory-service/inventory/articles/"
+                + order.getArticleId() + "/reserve/" + order.getQuantity();
+        Boolean reserved = restTemplate.exchange(url, HttpMethod.PUT, null, Boolean.class).getBody();
+
+        // stock réservé -> VALIDEE, sinon -> EN_ATTENTE_APPRO
+        if (reserved != null && reserved) {
+            order.setStatus(OrderStatus.VALIDEE);
+        } else {
+            order.setStatus(OrderStatus.EN_ATTENTE_APPRO);
+        }
+
+        order.setId(null);
         Order saved = orderDao.save(order);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);   // 201
     }
