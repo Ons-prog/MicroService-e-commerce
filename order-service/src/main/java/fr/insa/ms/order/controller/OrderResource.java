@@ -13,6 +13,7 @@ import fr.insa.ms.order.model.OrderStatus;
 
 import org.springframework.http.HttpMethod;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.HttpClientErrorException;
 
 @RestController
 @RequestMapping("/orders")
@@ -59,6 +60,13 @@ public class OrderResource {
         String url = "http://inventory-service/inventory/articles/"
                 + order.getArticleId() + "/reserve/" + order.getQuantity();
         Boolean reserved = restTemplate.exchange(url, HttpMethod.PUT, null, Boolean.class).getBody();
+
+        // le client existe-t-il ? (appel à customer-service)
+        try {
+            restTemplate.getForObject("http://customer-service/customers/" + order.getCustomerId(), String.class);
+        } catch (HttpClientErrorException.NotFound e) {
+            return ResponseEntity.badRequest().build();    // 400 : client inconnu
+        }
 
         // stock réservé -> VALIDEE, sinon -> EN_ATTENTE_APPRO
         if (reserved != null && reserved) {
