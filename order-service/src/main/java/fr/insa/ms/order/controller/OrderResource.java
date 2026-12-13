@@ -15,6 +15,9 @@ import org.springframework.http.HttpMethod;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 
+import org.springframework.beans.factory.annotation.Value;
+import jakarta.annotation.PostConstruct;
+
 @RestController
 @RequestMapping("/orders")
 public class OrderResource {
@@ -25,6 +28,18 @@ public class OrderResource {
     @Autowired
     @SuppressWarnings("removal")
     private RestTemplate restTemplate;  
+
+    // paramètres BDD reçus du config-service
+    @Value("${spring.datasource.url}")
+    private String dbUrl;
+
+    @Value("${spring.datasource.username}")
+    private String dbUser;
+
+    @PostConstruct
+    public void showDbConfig() {
+        System.out.println("[order-service] BDD : " + dbUrl + " | utilisateur : " + dbUser);
+    }
 
     // Liste de toutes les commandes
     @GetMapping
