@@ -63,6 +63,13 @@ public class OrderResource {
             return ResponseEntity.badRequest().build();    // 400 : client inconnu
         }
 
+        // l'article existe-t-il ? (appel à inventory-service)
+        try {
+            restTemplate.getForObject("http://inventory-service/inventory/articles/" + order.getArticleId(), String.class);
+        } catch (HttpClientErrorException.NotFound e) {
+            return ResponseEntity.badRequest().build();    // 400 : article inconnu
+        }
+
         // appel à inventory-service (par son nom Eureka)
         String url = "http://inventory-service/inventory/articles/"
                 + order.getArticleId() + "/reserve/" + order.getQuantity();
